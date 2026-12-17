@@ -121,7 +121,7 @@ cd server
 npm test
 ```
 
-The Jest and Supertest suite runs against `MONGODB_URI_TEST` and covers the main workflows: validation errors, duplicate names, malformed and unknown ids, the promotion gate (including `v1.0.0` = `1.0.0`), the overview ignoring a newer failed deploy, rollback targets, one-way status changes, and the standard 404 shape.
+The Jest and Supertest suite runs against `MONGODB_URI_TEST` and covers the main workflows: validation errors, oversized request bodies (413), duplicate names, malformed and unknown ids, the promotion gate (including `v1.0.0` = `1.0.0`), the overview ignoring a newer failed deploy, rollback targets, one-way status changes, and the standard 404 shape.
 
 Each workflow was also tested by hand in the browser and from the command line against seeded data.
 
@@ -140,6 +140,7 @@ I used the **Code0 VS Code extension** in its *asks-first* mode: it proposes a p
 | 1 | Mongoose models | Wrote both schemas with validators, enums and the compound index, and checked them with `validateSync()` | Normalised `v1.2.3` to `1.2.3` (the rules compare version strings), made the exports consistent, checked the index order matches the main query |
 | 2 | Deployments API and business rules | Implemented the promotion gate, rollback, the race-free status change and the overview aggregation, following the repo's existing conventions | Tested every rule against Atlas with seeded data; noted two trade-offs (a rollback race and an index the overview can't use) |
 | 3 | Service detail page (React) | Built the page: filters, pagination, status buttons, rollback targets derived from history, and ignoring out-of-date responses | Added the missing link to record a deployment, tested every action in the browser, and moved Code0's branch-per-plan commits back onto `main` |
+| 4 | Bug Hunter review of the finished app | Reported five findings with exact triggers, ran several of them against the app, and listed what it ruled out (NoSQL injection, bounds, XSS via `repoUrl`, the status race) | Fixed the false 500 for oversized request bodies (now 413, with a new test) and a possible crash in the rollback dialog; documented the other three below as known limitations |
 
 **What worked well:** Code0 followed the conventions already in the repo once I named them in the prompt, and it caught details I would have had to remember (tie-breaking by `_id`, ignoring stale responses).
 **What I had to watch:** it compares data the way it is stored, so I had to make sure versions were stored in one form; and it works on its own git branch per plan and commits in-progress work when switching plans, so I kept merging its work back to `main` myself.
@@ -153,6 +154,9 @@ I used the **Code0 VS Code extension** in its *asks-first* mode: it proposes a p
 - **The overview aggregation filters on `status`,** which the compound index doesn't start with, so it scans every successful deploy. That's fine at this scale; an index on `{ status: 1, createdAt: -1 }` would fix it.
 - **The promotion gate checks whether a version ever succeeded in staging,** not whether it is live in staging right now.
 - **Rollback options in the UI** come from the latest 100 successful deployments of an environment.
+- **"Live" means the most recently *recorded* successful deployment.** If a slow deploy is recorded as in progress, a hotfix is recorded after it and succeeds, and the slow one is then marked successful, the hotfix still counts as live. Sorting by a `completedAt` time set when the status changes would fix this. (Found by Code0's Bug Hunter review; left as a design decision.)
+- **If loading rollback options fails,** the rollback dialog says there's nothing to roll back to, while an error banner shows at the top of the page. The options should have their own error state.
+- **Empty query parameters** such as `?page=&status=` return 400 instead of falling back to the defaults. The UI never sends them.
 - **No real-time updates;** pages refresh after your own actions.
 
 ## What I'd build next

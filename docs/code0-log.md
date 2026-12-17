@@ -44,3 +44,16 @@ How I used the Code0 VS Code extension while building Release Tracker. Each entr
   - Tested in the browser on seeded data: filters, pagination, marking `1.4.1` as success (dev's live version updates), and rolling production back from 1.3.0 to 1.4.0 (the live card and history update).
 - **Known limitation:** rollback options come from the latest 100 successful deployments of that environment.
 - **Outcome:** Page committed and working end to end with the API.
+
+## 4. Bug Hunter review of the finished app
+**Agent:** Bug Hunter (report-only: I asked it not to change files) · Screenshot: [review](code0/04-code-review.png)
+
+- **What I asked Code0:** Review the services, validators, error handler and the service detail page for real bugs only. For each finding, give the file and line, a concrete trigger, the actual vs expected result, and the severity, and skip anything already listed under "Known limitations" in the README.
+- **What it produced:** five findings, none high severity, most with an executed reproduction, plus a list of what it checked and ruled out: NoSQL operator injection (`?service[$ne]=1` → 400), out-of-range paging, `javascript:` repository URLs, the status-change race, and secrets in git.
+- **What I did with each finding:**
+  1. **Oversized request body returned 500** (express.json()'s `entity.too.large` fell through to the generic branch) → **fixed:** body-parser errors now return their own status with code `INVALID_REQUEST_BODY` (413 for too large). Added a test that failed before the fix.
+  2. **"Live" follows when a deployment was recorded, not when it succeeded** → a design decision, not a quick fix, because it touches the overview, the rollback check and the service page an hour before the deadline. **Documented** in the README with the fix I'd make (a `completedAt` time).
+  3. **A failed rollback-options request shows "nothing to roll back to"** → **documented** as a known limitation.
+  4. **Page state can carry over between services** (could crash the rollback dialog) → not reachable today, since no link goes from one service to another. **Fixed the crash** with an optional-chaining guard; the full state reset is noted for later.
+  5. **Empty query values (`?page=`) return 400** → not reachable from the UI. **Documented.**
+- **Outcome:** two fixes committed, 9 tests passing, three findings recorded as known limitations so a reviewer can see them.
