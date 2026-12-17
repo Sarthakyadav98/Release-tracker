@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -13,5 +15,11 @@ app.get('/api/health', (req, res) => {
     db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
   });
 });
+
+// Routes are added here in C3/C4.
+
+// These two must stay last: unmatched routes, then every error.
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
