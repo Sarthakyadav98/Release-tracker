@@ -28,3 +28,19 @@ How I used the Code0 VS Code extension while building Release Tracker. Each entr
   - Pagination: 16 records, limit 5 → 4 pages.
 - **Known trade-offs I noted on review:** the rollback checks and the insert are separate steps, so two rollbacks at the same moment could both be recorded (a transaction would close this); the overview filters on `status`, which the compound index does not start with (fine at this size, an index on `{ status, createdAt }` would fix it).
 - **Outcome:** All rules behave as specified; committed without changes to Code0's code.
+
+## 3. Service detail page (React)
+**Agent:** Code-Zero (asks-first mode) · Screenshot: [response](code0/03-response.png) · Plan note: [`.code0/tasks/`](../.code0/tasks/)
+
+- **What I asked Code0:** Build only `ServiceDetail.jsx`, on top of the API client and shared components already in the repo: what is live in each environment, the deployment history with environment and status filters and pagination, "Mark success / Mark failed" on in-progress rows, and a rollback form per environment that only offers versions that previously succeeded there.
+- **What it produced:** a single page that loads the service, the history and the rollback options, and reloads all three after any change. Details it got right that I checked:
+  - Changing a filter resets to page 1, so you never land on a page that no longer exists.
+  - A slow response for an old filter is ignored, so it can't overwrite newer results.
+  - Every action button is disabled while a request runs, so nothing is submitted twice.
+  - Rollback options are derived from that environment's successful history minus the live version, so the form can't produce the API's 422 in normal use.
+- **What I changed / verified myself:**
+  - Added the missing "Record a deployment" link to `/deploy?service=<id>`.
+  - Code0 works on its own branch per plan and auto-committed in-progress work when it switched plans. I moved the work back onto `main` and re-made those commits myself so the history stays clean, keeping the `Co-authored-by: Code-Zero` line on the commit that holds its page.
+  - Tested in the browser on seeded data: filters, pagination, marking `1.4.1` as success (dev's live version updates), and rolling production back from 1.3.0 to 1.4.0 (the live card and history update).
+- **Known limitation:** rollback options come from the latest 100 successful deployments of that environment.
+- **Outcome:** Page committed and working end to end with the API.
