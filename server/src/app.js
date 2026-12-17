@@ -4,6 +4,8 @@ const mongoose = require('mongoose');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const servicesRoutes = require('./routes/services.routes');
+const deploymentsRoutes = require('./routes/deployments.routes');
+const overviewRoutes = require('./routes/overview.routes');
 
 const app = express();
 
@@ -18,6 +20,8 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/services', servicesRoutes);
+app.use('/api/deployments', deploymentsRoutes);
+app.use('/api/overview', overviewRoutes);
 
 // These two must stay last: unmatched routes, then every error.
 app.use(notFound);
