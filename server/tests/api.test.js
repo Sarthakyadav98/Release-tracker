@@ -111,6 +111,15 @@ describe('status changes', () => {
 });
 
 describe('errors', () => {
+  test('an oversized body is a 413 client error, not a 500', async () => {
+    const res = await api
+      .post('/api/deployments')
+      .set('Content-Type', 'application/json')
+      .send(`{"notes":"${'x'.repeat(200000)}"}`);
+    expect(res.status).toBe(413);
+    expect(res.body.error.code).toBe('INVALID_REQUEST_BODY');
+  });
+
   test('unknown routes return the standard 404 shape', async () => {
     const res = await api.get('/api/nope');
     expect(res.status).toBe(404);

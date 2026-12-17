@@ -201,7 +201,7 @@ export default function ServiceDetail() {
     return (
       <Modal
         title={`Roll back ${env}`}
-        description={`Live now: ${service.current[env].version}. Pick a version that previously succeeded in ${env}.`}
+        description={`Live now: ${service.current?.[env]?.version ?? 'nothing'}. Pick a version that previously succeeded in ${env}.`}
         onClose={closeRollback}
       >
         {versions.length === 0 ? (

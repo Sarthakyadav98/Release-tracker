@@ -42,6 +42,12 @@ function errorHandler(err, req, res, next) {
     return send(res, 400, 'INVALID_JSON', 'Request body is not valid JSON');
   }
 
+  // Other request-body problems from express.json(): too large (413), aborted,
+  // unsupported charset or encoding. These are the client's fault, not a 500.
+  if (err.type?.startsWith('entity.') || err.type === 'request.aborted' || err.type?.endsWith('.unsupported')) {
+    return send(res, err.status ?? 400, 'INVALID_REQUEST_BODY', err.message);
+  }
+
   // Unknown error: log the details on the server, never send the stack to the client.
   console.error(err);
   return send(res, 500, 'INTERNAL_ERROR', 'Something went wrong');
