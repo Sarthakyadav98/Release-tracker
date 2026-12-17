@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   getService,
   listDeployments,
@@ -269,7 +269,8 @@ export default function ServiceDetail() {
           </p>
         ) : null}
         <footer>
-          <small>Added {formatDate(service.createdAt)}</small>
+          <small>Added {formatDate(service.createdAt)}</small> ·{' '}
+          <Link to={`/deploy?service=${service._id}`}>Record a deployment</Link>
         </footer>
       </article>
 
