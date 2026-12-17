@@ -1,26 +1,22 @@
 const STYLES = {
-  success: { background: '#1f7a3a', label: 'success' },
-  failed: { background: '#b3261e', label: 'failed' },
-  in_progress: { background: '#9a6700', label: 'in progress' },
-  rollback: { background: '#5a3ea8', label: 'rollback' },
+  success: 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/20',
+  failed: 'bg-rose-500/10 text-rose-400 ring-rose-500/20',
+  in_progress: 'bg-amber-500/10 text-amber-400 ring-amber-500/20',
+  rollback: 'bg-violet-500/10 text-violet-300 ring-violet-500/25',
 };
 
-// Small coloured pill for a deployment status, or for the "rollback" type.
+const LABELS = { in_progress: 'in progress' };
+
+// Pill for a deployment status, or for the "rollback" type.
 export default function StatusBadge({ value }) {
   const style = STYLES[value];
   if (!style) return null;
   return (
     <span
-      style={{
-        background: style.background,
-        color: '#fff',
-        borderRadius: '999px',
-        padding: '0.1rem 0.55rem',
-        fontSize: '0.75rem',
-        whiteSpace: 'nowrap',
-      }}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap ${style}`}
     >
-      {style.label}
+      {value === 'in_progress' && <span className="size-1.5 animate-pulse rounded-full bg-amber-400" />}
+      {LABELS[value] ?? value}
     </span>
   );
 }
