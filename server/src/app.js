@@ -3,6 +3,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
+const servicesRoutes = require('./routes/services.routes');
 
 const app = express();
 
@@ -16,7 +17,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Routes are added here in C3/C4.
+app.use('/api/services', servicesRoutes);
 
 // These two must stay last: unmatched routes, then every error.
 app.use(notFound);
